@@ -43,3 +43,4 @@ pi list
 ## 杂项
 
 - npm:@misterzhou/pi-status-line，状态栏中统计显示Token使用情况
+- npm:pi-error-retry, 独立 Pi 扩展，移植 @local/dsh-error-retry 的规则重试行为，并增加输出长度截断后的自动续写及规则导入／导出命令
