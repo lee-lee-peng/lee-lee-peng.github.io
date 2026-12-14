@@ -1119,6 +1119,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        额外的模型文件（非必须）
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1329,6 +1340,34 @@
 </span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="s2"># 更新动态链接库缓存</span>
 </span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="s2">sudo ldconfig</span>
 </span></code></pre></div></p>
+<h3 id="_8">额外的模型文件（非必须）</h3>
+<p>部分模型支持额外的mtp文件用于加速，如gemma-4-E4B-it-qat-UD-Q4_K_XL
+可下载模型同时提供的mtp-gemma-4-E4B-it.gguf文件放在同级目录
+另外，如需进行图像识别，该模型另外有提供mmproj文件，根据自身电脑配置下载即可，我这里用的是mmproj-BF16.gguf
+如果使用model-dir+--no-models-autoload的方法，需使用models-preset的方式将所需文件按需引用，举个models.ini的例子：</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>中括号里的配置名称一定要对应llama.cpp读取到的模型名字，否则不会生效</p>
+</div>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="o">[</span>gemma-4-E4B-it-qat-UD-Q4_K_XL<span class="o">]</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nv">model</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>D:<span class="se">\m</span>odels<span class="se">\g</span>emma-4-E4B-it-qat-UD-Q4_K_XL.gguf
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>model-draft<span class="w"> </span><span class="o">=</span><span class="w"> </span>D:<span class="se">\m</span>odels<span class="se">\m</span>tp-gemma-4-E4B-it.gguf
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="nv">mmproj</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>D:<span class="se">\m</span>odels<span class="se">\m</span>mproj-BF16.gguf
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>spec-type<span class="w"> </span><span class="o">=</span><span class="w"> </span>draft-mtp
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>spec-draft-n-max<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">2</span>
+</span></code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>使用-nkvo参数，将kv cache放在内存里（而不是放显存里），可解决某些情况下模型无法载入的问题，在显存不足的情况下，是个很常用的参数</p>
+</div>
+<p>相应的启动服务的命令也要加入对应的参数：
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>D:<span class="se">\T</span>ools<span class="se">\l</span>lama<span class="se">\l</span>lama-server.exe<span class="w"> </span>--models-dir<span class="w"> </span>D:<span class="se">\m</span>odels<span class="w"> </span>--models-preset<span class="w"> </span>D:<span class="se">\m</span>odels<span class="se">\m</span>odels.ini<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--port<span class="w"> </span><span class="m">11434</span><span class="w"> </span>--no-models-autoload<span class="w"> </span>--jinja<span class="w"> </span>--api-key<span class="w"> </span><span class="m">12345678</span><span class="w"> </span>--ctx-size<span class="w"> </span><span class="m">32768</span><span class="w"> </span>-ctk<span class="w"> </span>q8_0<span class="w"> </span>-ctv<span class="w"> </span>q8_0<span class="w"> </span>--tools<span class="w"> </span>all<span class="w"> </span>-nkvo<span class="w"> </span>--spec-type<span class="w"> </span>draft-mtp<span class="w"> </span>-ngl<span class="w"> </span><span class="m">999</span>
+</span></code></pre></div>
+核心参数主要有：</p>
+<ul>
+<li>models-prese: 指定models.ini的路径</li>
+<li>spec-type: 指定mtp文件格式，用draft-mtp即可</li>
+</ul>
 
 
 
