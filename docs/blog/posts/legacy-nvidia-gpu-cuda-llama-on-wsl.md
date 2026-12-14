@@ -115,3 +115,30 @@ echo "/usr/local/llama.cpp/lib64“ | sudo tee /etc/ld.so.conf.d/llama.cpp.conf
 # 更新动态链接库缓存
 sudo ldconfig
 ```
+
+### 额外的模型文件（非必须）
+部分模型支持额外的mtp文件用于加速，如gemma-4-E4B-it-qat-UD-Q4_K_XL
+可下载模型同时提供的mtp-gemma-4-E4B-it.gguf文件放在同级目录
+另外，如需进行图像识别，该模型另外有提供mmproj文件，根据自身电脑配置下载即可，我这里用的是mmproj-BF16.gguf
+如果使用model-dir+--no-models-autoload的方法，需使用models-preset的方式将所需文件按需引用，举个models.ini的例子：
+!!! warning
+    中括号里的配置名称一定要对应llama.cpp读取到的模型名字，否则不会生效
+```bash
+[gemma-4-E4B-it-qat-UD-Q4_K_XL]
+model = D:\models\gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf
+model-draft = D:\models\mtp-gemma-4-E4B-it.gguf
+mmproj = D:\models\mmproj-BF16.gguf
+spec-type = draft-mtp
+spec-draft-n-max = 2
+```
+!!! note
+    使用-nkvo参数，将kv cache放在内存里（而不是放显存里），可解决某些情况下模型无法载入的问题，在显存不足的情况下，是个很常用的参数
+
+相应的启动服务的命令也要加入对应的参数：
+```bash
+D:\Tools\llama\llama-server.exe --models-dir D:\models --models-preset D:\models\models.ini --host 127.0.0.1 --port 11434 --no-models-autoload --jinja --api-key 12345678 --ctx-size 32768 -ctk q8_0 -ctv q8_0 --tools all -nkvo --spec-type draft-mtp -ngl 999
+```
+核心参数主要有：
+
+- models-prese: 指定models.ini的路径
+- spec-type: 指定mtp文件格式，用draft-mtp即可
